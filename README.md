@@ -1,0 +1,536 @@
+# 📊 RetailPulse – AI-Powered Customer Analytics & Demand Forecasting Platform
+
+<div align="center">
+
+![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.35+-red?logo=streamlit&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-2.0+-orange?logo=xgboost&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.2+-ee4c2c?logo=pytorch&logoColor=white)
+![Prophet](https://img.shields.io/badge/Prophet-1.1.5-blue)
+![Evidently](https://img.shields.io/badge/Evidently_AI-0.7.21-purple)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Status](https://img.shields.io/badge/Status-Week_3_Complete-brightgreen)
+
+<br/>
+
+**Predictive Demand  •  Customer Segmentation  •  Churn Analysis  •  Inventory Optimization  •  MLOps**
+
+<br/>
+
+> End-to-end retail analytics platform built during a 28-day Data Science & Analytics internship at **Zidio Development**.
+> Uses the **Online Retail II dataset** (UCI Machine Learning Repository) to deliver demand forecasting,
+> customer segmentation, churn prediction, inventory optimization, drift detection, and an interactive Streamlit dashboard.
+
+<br/>
+
+[🚀 Live Demo](#-live-demo) • [📁 Project Structure](#-project-structure) • [⚙️ Installation](#️-installation) • [▶️ Usage](#️-usage) • [📈 Results](#-results--model-performance) • [🗓️ 28-Day Plan](#️-28-day-execution-plan)
+
+</div>
+
+---
+
+## 📌 Table of Contents
+
+- [Project Overview](#-project-overview)
+- [Key Features](#-key-features)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [28-Day Execution Plan](#️-28-day-execution-plan)
+- [Dataset](#-dataset)
+- [Installation](#️-installation)
+- [Usage](#️-usage)
+- [Notebook Guide](#-notebook-guide)
+- [Dashboard Pages](#-dashboard-pages)
+- [Results & Model Performance](#-results--model-performance)
+- [MLOps Pipeline](#-mlops-pipeline)
+- [Live Demo](#-live-demo)
+- [Screenshots](#-screenshots)
+- [Contributing](#-contributing)
+- [License](#-license)
+- [Author](#-author)
+- [Acknowledgements](#-acknowledgements)
+
+---
+
+## 🧠 Project Overview
+
+RetailPulse is an end-to-end AI-powered analytics platform designed for the retail domain. It transforms raw transactional data into actionable business intelligence through six integrated capabilities:
+
+| # | Capability | Notebook(s) | Output |
+|---|-----------|-------------|--------|
+| 1 | Data Cleaning & Feature Engineering | Day 2 | `cleaned_retail.csv` (27 cols) |
+| 2 | RFM Customer Segmentation | Day 3 | `rfm_segmented.csv` |
+| 3 | Hybrid Demand Forecasting (Prophet + LSTM) | Days 5, 6, 8 | `ensemble_future_30_days.csv` |
+| 4 | Churn Prediction (XGBoost + SHAP + Optuna) | Days 9, 11 | `churn_predictions_tuned.csv` |
+| 5 | Inventory Optimization | Day 10 | `inventory_projection.csv` |
+| 6 | Drift Detection + Airflow Retraining Pipeline | Days 12, 13 | `data_drift_report.html`, `retraining_dag.py` |
+
+All capabilities are surfaced through a **5-page interactive Streamlit dashboard** with real-time controls, Plotly charts, and CSV/PDF export functionality.
+
+---
+
+## ✨ Key Features
+
+- 🔮 **Hybrid Forecasting** — Prophet + LSTM weighted ensemble with optimal blending search; 30-day ahead demand predictions
+- 👥 **Customer Segmentation** — RFM analysis with K-Means (k=6) and DBSCAN; business-labelled segments (Champions, At Risk, Lost, etc.)
+- ⚠️ **Churn Prediction** — XGBoost classifier with SMOTE balancing, Optuna 30-trial HPO (5-fold CV), and SHAP explainability
+- 📦 **Inventory Optimization** — Safety stock, reorder point, and recommended order quantity driven by ensemble forecast; configurable service levels
+- 📊 **Drift Detection** — Evidently AI 0.7 K-S test per feature; automated retrain decision rule
+- 🔄 **Airflow Retraining DAG** — `BranchPythonOperator` conditional retraining; model quality gate before promotion; full audit log
+- 📈 **Interactive Dashboard** — 5-page Streamlit app with live sidebar controls, Plotly charts, and what-if analysis
+- 📥 **Export Functionality** — 13 CSV downloads + styled HTML/PDF report generator
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technology | Version |
+|----------|-----------|---------|
+| Language | Python | 3.11 |
+| Data Processing | Pandas, NumPy | 2.0+, 1.26+ |
+| Forecasting (Statistical) | Facebook Prophet | 1.1.5 |
+| Forecasting (Deep Learning) | PyTorch | 2.2+ |
+| Classification | XGBoost | 2.0+ |
+| Explainability | SHAP | 0.45+ |
+| Hyperparameter Tuning | Optuna | 3.6+ |
+| Class Balancing | imbalanced-learn (SMOTE) | 0.12+ |
+| Drift Detection | Evidently AI | 0.7.21 |
+| Pipeline Orchestration | Apache Airflow | 2.x |
+| Dashboard | Streamlit | 1.35+ |
+| Visualisation | Plotly, Matplotlib, Seaborn | 5.20+, 3.8+, 0.13+ |
+| Version Control | Git / GitHub | — |
+
+---
+
+## 📁 Project Structure
+
+```
+RetailPulse/
+├── data/                                      # All CSV artefacts (auto-generated by notebooks)
+│   ├── cleaned_retail.csv                     # Day 2  — cleaned transactions (27 cols)
+│   ├── rfm_segmented.csv                      # Day 3  — RFM scores + cluster labels
+│   ├── daily_sales.csv                        # Day 4  — aggregated daily demand
+│   ├── forecast_results.csv                   # Day 5  — Prophet in-sample forecast
+│   ├── lstm_predictions.csv                   # Day 6  — LSTM test predictions
+│   ├── ensemble_forecast_results.csv          # Day 8  — hybrid ensemble (aligned with actuals)
+│   ├── ensemble_future_30_days.csv            # Day 8  — 30-day future forecast
+│   ├── ensemble_metrics.csv                   # Day 8  — MAPE/RMSE comparison
+│   ├── churn_predictions.csv                  # Day 9  — baseline churn scores
+│   ├── churn_metrics.csv                      # Day 9  — AUC-ROC, Precision@Top20%
+│   ├── inventory_projection.csv               # Day 10 — 30-day stock projection
+│   ├── inventory_summary.csv                  # Day 10 — safety stock, ROP, order qty
+│   ├── churn_predictions_tuned.csv            # Day 11 — Optuna-tuned churn probabilities
+│   ├── optuna_tuning_summary.csv              # Day 11 — tuning metrics and AUC improvement
+│   ├── optuna_best_params.csv                 # Day 11 — best hyperparameter configuration
+│   ├── drift_column_results.csv               # Day 12 — per-feature K-S p-values
+│   ├── drift_monitor_summary.csv              # Day 12 — overall drift share and retrain decision
+│   ├── retraining_log.csv                     # Day 13 — pipeline run audit log
+│   └── week2_targets_summary.csv             # Day 14 — targets vs achieved metrics
+│
+├── models/                                    # Trained model artefacts
+│   ├── lstm_model.pth                         # Day 6  — baseline LSTM state dict
+│   ├── lstm_model_ensemble.pth                # Day 8  — ensemble LSTM state dict
+│   ├── xgb_churn_model.json                   # Day 9  — baseline XGBoost model
+│   ├── xgb_churn_model_tuned.json             # Day 11 — Optuna-tuned XGBoost model
+│   └── xgb_churn_model_retrained.json         # Day 13 — pipeline retrained model
+│
+├── notebook/                                  # One Jupyter notebook per working day
+│   ├── Day1_EDA.ipynb
+│   ├── Day2_DataCleaning_FeatureEngineering.ipynb
+│   ├── Day3_CustomerSegmentation.ipynb
+│   ├── Day4_TimeSeriesPreparation.ipynb
+│   ├── Day5_ProphetForecasting.ipynb
+│   ├── Day6_LSTMForecasting.ipynb
+│   ├── Day7_Week1_Checkpoint.ipynb
+│   ├── Day8_HybridEnsembleForecasting.ipynb
+│   ├── Day9_ChurnPrediction.ipynb
+│   ├── Day10_InventoryOptimization.ipynb
+│   ├── Day11_OptunaTuning.ipynb
+│   ├── Day12_DriftDetection.ipynb
+│   ├── Day13_RetrainingPipeline.ipynb
+│   ├── Day14_Week2_Checkpoint.ipynb
+│   └── Day21_Week3_Checkpoint.ipynb
+│
+├── retailpulse_dashboard/                     # Streamlit application (Week 3)
+│   ├── app.py                                 # Home page — entry point
+│   ├── requirements.txt                       # Dashboard dependencies
+│   ├── utils/
+│   │   └── data_loader.py                     # Centralised CSV path resolver
+│   └── pages/
+│       ├── 1_Demand_Forecasting.py            # Day 16
+│       ├── 2_Customer_Segmentation.py         # Day 17
+│       ├── 3_Inventory_Optimization.py        # Day 18
+│       ├── 4_Metrics_and_Alerts.py            # Day 19
+│       └── 5_Export_Reports.py                # Day 20
+│
+├── reports/                                   # HTML reports (auto-generated by Day 12)
+│   ├── data_drift_report.html                 # Evidently AI full drift report
+│   └── data_summary_report.html              # Evidently AI data summary report
+│
+├── pipeline_tasks.py                          # Retraining pipeline functions (Day 13)
+├── retraining_dag.py                          # Apache Airflow DAG definition (Day 13)
+├── README.md                                  # This file
+└── .gitignore
+```
+
+---
+
+## 🗓️ 28-Day Execution Plan
+
+### Week 1 — Data Exploration & Preparation
+
+| Day | Task | Notebook | Key Output |
+|-----|------|----------|-----------|
+| 1 | Initial EDA — distributions, missing values, correlation heatmap | `Day1_EDA.ipynb` | EDA charts |
+| 2 | Data cleaning (12-step pipeline) + feature engineering (17→27 cols) | `Day2_DataCleaning_FeatureEngineering.ipynb` | `cleaned_retail.csv` |
+| 3 | K-Means + DBSCAN customer segmentation, RFM scoring | `Day3_CustomerSegmentation.ipynb` | `rfm_segmented.csv` |
+| 4 | Time-series preparation, ADF test, seasonal decomposition | `Day4_TimeSeriesPreparation.ipynb` | `daily_sales.csv` |
+| 5 | Baseline Prophet forecasting model | `Day5_ProphetForecasting.ipynb` | `forecast_results.csv` |
+| 6 | LSTM model (PyTorch, 50 hidden units, seq_len=30) | `Day6_LSTMForecasting.ipynb` | `lstm_predictions.csv` |
+| 7 | **Week 1 Checkpoint** — EDA report, cleaned dataset, baseline models | `Day7_Week1_Checkpoint.ipynb` | Summary |
+
+### Week 2 — Advanced Modelling & Churn Prediction
+
+| Day | Task | Notebook | Key Output |
+|-----|------|----------|-----------|
+| 8 | Hybrid Prophet+LSTM ensemble (grid search optimal weight) | `Day8_HybridEnsembleForecasting.ipynb` | `ensemble_future_30_days.csv` |
+| 9 | XGBoost churn prediction with SMOTE + SHAP | `Day9_ChurnPrediction.ipynb` | `churn_predictions.csv` |
+| 10 | Inventory optimization (safety stock, ROP, reorder qty) | `Day10_InventoryOptimization.ipynb` | `inventory_projection.csv` |
+| 11 | Optuna 30-trial HPO (5-fold CV) + feature importance | `Day11_OptunaTuning.ipynb` | `churn_predictions_tuned.csv` |
+| 12 | Evidently AI drift detection (K-S test, 0.7 API) | `Day12_DriftDetection.ipynb` | `drift_column_results.csv` |
+| 13 | Airflow retraining pipeline + DAG generation | `Day13_RetrainingPipeline.ipynb` | `retraining_dag.py` |
+| 14 | **Week 2 Checkpoint** — forecasting + churn models ready | `Day14_Week2_Checkpoint.ipynb` | `week2_targets_summary.csv` |
+
+### Week 3 — Dashboard & Analytics Layer
+
+| Day | Task | File | Key Output |
+|-----|------|------|-----------|
+| 15 | Streamlit skeleton + multi-page layout + data_loader.py | `app.py` + `pages/` | Dashboard skeleton |
+| 16 | Demand forecasting page + what-if slider | `1_Demand_Forecasting.py` | Interactive forecast charts |
+| 17 | Segmentation + churn risk page | `2_Customer_Segmentation.py` | RFM charts, risk map |
+| 18 | Inventory optimization page (live recalculation) | `3_Inventory_Optimization.py` | Stock projection, reorder alert |
+| 19 | Metrics & alerts page (drift + pipeline status) | `4_Metrics_and_Alerts.py` | Radar chart, live alerts |
+| 20 | Export page — 13 CSV downloads + HTML/PDF report | `5_Export_Reports.py` | Export functionality |
+| 21 | **Week 3 Checkpoint** — fully interactive dashboard | `Day21_Week3_Checkpoint.ipynb` | `week3_checkpoint_summary.csv` |
+
+### Week 4 — Deployment & Production Polish *(Planned)*
+
+| Day | Task |
+|-----|------|
+| 22 | Docker multi-stage build |
+| 23 | Kubernetes manifests + deployment configuration |
+| 24 | GitHub Actions CI/CD pipeline |
+| 25 | Cloud deployment (AWS / GCP / Streamlit Community Cloud) |
+| 26 | Monitoring with Prometheus + Grafana |
+| 27 | Load testing + final accuracy validation |
+| 28 | Final QA, README polish, demo video, PDF export |
+
+---
+
+## 📂 Dataset
+
+**Online Retail II Dataset**
+- **Source:** [UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/datasets/Online+Retail+II)
+- **Publisher:** Daqing Chen, Sain & Guo (2012)
+- **Records:** 1,067,371 transactions
+- **Period:** December 2009 – December 2011
+- **Retailer:** UK-based online gift/homeware retailer
+- **Countries:** 43
+- **File:** `data/online_retail_II.xlsx` *(not committed to this repo due to size — download separately)*
+
+### Download the Dataset
+
+```bash
+# Option 1: Download directly from UCI
+# https://archive.ics.uci.edu/ml/datasets/Online+Retail+II
+
+# Option 2: Using Python
+import urllib.request
+url = "https://archive.ics.uci.edu/ml/machine-learning-databases/00502/online_retail_II.xlsx"
+urllib.request.urlretrieve(url, "data/online_retail_II.xlsx")
+```
+
+Place the downloaded file at `data/online_retail_II.xlsx` before running any notebooks.
+
+---
+
+## ⚙️ Installation
+
+### Prerequisites
+
+- Python 3.11+
+- Git
+
+
+### 2. Create a Virtual Environment (Recommended)
+
+```bash
+# Windows
+python -m venv venv
+venv\Scripts\activate
+
+# macOS / Linux
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r retailpulse_dashboard/requirements.txt
+```
+
+Or install all packages manually:
+
+```bash
+pip install pandas numpy matplotlib seaborn plotly streamlit \
+            prophet torch xgboost shap optuna scikit-learn \
+            imbalanced-learn evidently openpyxl
+```
+
+### 4. Download the Dataset
+
+Place `online_retail_II.xlsx` in the `data/` folder (see [Dataset](#-dataset) section).
+
+---
+
+## ▶️ Usage
+
+### Run the Jupyter Notebooks (Week 1 & 2)
+
+Execute notebooks **in order** from the `notebook/` directory. Each notebook depends on artefacts produced by the previous one.
+
+```bash
+cd notebook
+jupyter notebook
+```
+
+> ⚠️ Run notebooks in this exact order: Day1 → Day2 → Day3 → Day4 → Day5 → Day6 → Day7 → Day8 → Day9 → Day10 → Day11 → Day12 → Day13 → Day14
+
+### Launch the Streamlit Dashboard (Week 3)
+
+After all notebooks have been run and `data/` is populated:
+
+```bash
+cd retailpulse_dashboard
+streamlit run app.py
+```
+
+The dashboard opens automatically at **http://localhost:8501**
+
+> ⚠️ **Important:** Always use `streamlit run app.py`, never `python app.py`. The latter runs the script in bare Python mode without the Streamlit server context.
+
+### Run the Retraining Pipeline Locally
+
+```bash
+python pipeline_tasks.py
+```
+
+Or simulate the full pipeline end-to-end from `Day13_RetrainingPipeline.ipynb`.
+
+---
+
+## 📓 Notebook Guide
+
+| Notebook | Day | Description | Runtime (approx.) |
+|----------|-----|-------------|-------------------|
+| `Day1_EDA.ipynb` | 1 | Distribution analysis, missing values, correlation heatmap, temporal patterns | 3–5 min |
+| `Day2_DataCleaning_FeatureEngineering.ipynb` | 2 | 12-step cleaning pipeline, feature engineering (17→27 cols), MinMaxScaler | 5–8 min |
+| `Day3_CustomerSegmentation.ipynb` | 3 | RFM computation, K-Means (elbow + silhouette), DBSCAN, segment labelling | 3–5 min |
+| `Day4_TimeSeriesPreparation.ipynb` | 4 | Daily aggregation, ADF stationarity test, seasonal decomposition | 2–3 min |
+| `Day5_ProphetForecasting.ipynb` | 5 | Prophet training, 30-day forecast, MAPE evaluation | 3–5 min |
+| `Day6_LSTMForecasting.ipynb` | 6 | PyTorch LSTM (50 units, 50 epochs), recursive 30-day forecast | 5–10 min |
+| `Day7_Week1_Checkpoint.ipynb` | 7 | Consolidated Week 1 metrics and visualisations | 2–3 min |
+| `Day8_HybridEnsembleForecasting.ipynb` | 8 | Prophet+LSTM ensemble, optimal weight grid search, 30-day future forecast | 8–12 min |
+| `Day9_ChurnPrediction.ipynb` | 9 | Churn label definition, SMOTE, XGBoost baseline, SHAP | 5–8 min |
+| `Day10_InventoryOptimization.ipynb` | 10 | Safety stock, ROP, 30-day stock projection, status classification | 2–3 min |
+| `Day11_OptunaTuning.ipynb` | 11 | Optuna 30-trial HPO (5-fold CV), tuned model evaluation, SHAP | 10–20 min |
+| `Day12_DriftDetection.ipynb` | 12 | Evidently AI 0.7 drift report, K-S test per feature, retrain decision | 3–5 min |
+| `Day13_RetrainingPipeline.ipynb` | 13 | Pipeline functions, end-to-end simulation, Airflow DAG generation | 8–15 min |
+| `Day14_Week2_Checkpoint.ipynb` | 14 | Consolidated Week 2 metrics, target vs achieved table | 3–5 min |
+| `Day21_Week3_Checkpoint.ipynb` | 21 | Dashboard file verification, data file audit, summary charts | 3–5 min |
+
+---
+
+## 📊 Dashboard Pages
+
+| Page | File | Interactive Controls | Key Visualisations |
+|------|------|---------------------|-------------------|
+| 🏠 **Home** | `app.py` | — | Live KPI cards, module overview, targets table |
+| 📈 **Demand Forecasting** | `1_Demand_Forecasting.py` | Date range, CI toggle, demand slider | Historical vs ensemble chart, 30-day future, model comparison, what-if analysis |
+| 👥 **Segmentation & Churn** | `2_Customer_Segmentation.py` | Churn threshold slider, top-N selector | RFM scatter/pie/box, churn histogram, risk map, top at-risk table |
+| 📦 **Inventory Optimization** | `3_Inventory_Optimization.py` | Lead time, service level, stock sliders | Stock projection, gauge chart, status donut, reorder alert |
+| 🔔 **Metrics & Alerts** | `4_Metrics_and_Alerts.py` | MAPE/AUC/drift threshold sliders | Live alerts, radar chart, drift bar chart, retraining log |
+| 📥 **Export Reports** | `5_Export_Reports.py` | 4 section checkboxes | 13 CSV download buttons, HTML/PDF report generator |
+
+---
+
+## 📈 Results & Model Performance
+
+### Demand Forecasting
+
+| Model | MAPE | RMSE | Target |
+|-------|------|------|--------|
+| Prophet (Baseline) | [ADD ACTUAL] | [ADD ACTUAL] | — |
+| LSTM (PyTorch) | [ADD ACTUAL] | [ADD ACTUAL] | — |
+| **Ensemble (Prophet + LSTM)** | **[ADD ACTUAL]** | **[ADD ACTUAL]** | **≤ 12%** |
+
+> Fill these values from `data/ensemble_metrics.csv` after running Day 8 notebook.
+
+### Churn Prediction
+
+| Metric | Baseline (Day 9) | Tuned (Day 11) | Target |
+|--------|-----------------|----------------|--------|
+| AUC-ROC | [ADD ACTUAL] | [ADD ACTUAL] | ≥ 0.88 |
+| Precision@Top20% | [ADD ACTUAL] | [ADD ACTUAL] | ≥ 0.75 |
+| Best CV AUC (Optuna) | — | [ADD ACTUAL] | — |
+
+> Fill these values from `data/optuna_tuning_summary.csv` after running Day 11 notebook.
+
+### Inventory Optimization
+
+| Parameter | Value |
+|-----------|-------|
+| Safety Stock | [ADD ACTUAL] units |
+| Reorder Point | [ADD ACTUAL] units |
+| Recommended Order Quantity | [ADD ACTUAL] units |
+
+> Fill these values from `data/inventory_summary.csv` after running Day 10 notebook.
+
+### Business Impact Targets (Zidio Development)
+
+| Target | Description |
+|--------|-------------|
+| 📉 Reduce stockouts by **30–50%** | Through accurate 30-day demand forecasting |
+| 💰 Increase revenue by **15–25%** | Through better inventory decisions |
+| 🎯 Identify top 20% churners with **75%+ precision** | Through XGBoost + Optuna churn model |
+| ⚡ Process **10M+ transactions/month** | With daily batch jobs under 5 minutes |
+
+---
+
+## 🔄 MLOps Pipeline
+
+RetailPulse implements a complete MLOps loop for the churn model:
+
+```
+┌─────────────────────────┐
+│      Daily Schedule      │
+│       (Airflow)          │
+└────────────┬────────────┘
+             │
+    ┌────────▼────────┐
+    │ check_drift_task │  ← Evidently AI K-S test
+    │ (Drift Detection)│    per-feature p-values
+    └────────┬────────┘
+             │
+         drift ≥ 50%?
+          ┌──┴──┐
+         YES    NO
+          │      │
+    ┌─────▼──┐  ┌▼──────────────┐
+    │retrain │  │ skip_retrain  │
+    │ task   │  │    task       │
+    └─────┬──┘  └──────┬────────┘
+          │             │
+    ┌─────▼────────┐    │
+    │ evaluate_task │    │  ← AUC ≥ 0.80 gate
+    │ + promote     │    │
+    └─────┬────────┘    │
+          └──────┬───────┘
+                 │
+          ┌──────▼──────┐
+          │   log_task   │  ← retraining_log.csv
+          └─────────────┘
+```
+
+**Files:**
+- `pipeline_tasks.py` — Four composable pipeline functions
+- `retraining_dag.py` — Airflow DAG with `BranchPythonOperator`
+- `data/retraining_log.csv` — Auditable run history
+
+---
+
+## 🚀 Live Demo
+
+> 🔧 **Coming in Week 4 (Day 25)** — Cloud deployment on Streamlit Community Cloud / AWS
+
+**Demo URL:** *https://retailpulse-ai-retail-analytics-platform-ztgt2apszjzidzxokazav.streamlit.app/*
+
+---
+
+## 📸 Screenshots
+
+> Add screenshots to a `screenshots/` folder and link them here after Week 4.
+
+| Page | Preview |
+|------|---------|
+| 🏠 Home | *(Add screenshot: `screenshots/home.png`)* |
+| 📈 Demand Forecasting | *(Add screenshot: `screenshots/forecasting.png`)* |
+| 👥 Segmentation & Churn | *(Add screenshot: `screenshots/churn.png`)* |
+| 📦 Inventory | *(Add screenshot: `screenshots/inventory.png`)* |
+| 🔔 Metrics & Alerts | *(Add screenshot: `screenshots/metrics.png`)* |
+| 📥 Export Reports | *(Add screenshot: `screenshots/export.png`)* |
+
+---
+
+## 🤝 Contributing
+
+This project was developed as part of an internship at Zidio Development and is primarily a portfolio project. However, suggestions and improvements are welcome.
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit with semantic messages (`git commit -m "feat: add LSTM forecasting model"`)
+4. Push to the branch (`git push origin feature/your-feature`)
+5. Open a Pull Request
+
+### Commit Message Convention
+
+```
+feat:     New feature
+fix:      Bug fix
+docs:     Documentation update
+refactor: Code refactoring
+perf:     Performance improvement
+test:     Adding tests
+chore:    Maintenance tasks
+```
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👩‍💻 Author
+
+**PIYUSH**
+- 🎓 B.Tech Computer Science and Engineering
+- 🏢 Data Science & Analytics Intern @ Zidio Development
+- 📅 Internship Period: June 2026
+
+---
+
+## 🙏 Acknowledgements
+
+- **[Zidio Development](https://zidio.in)** — For the structured 28-day internship project plan and mentorship
+- **[UCI Machine Learning Repository](https://archive.ics.uci.edu/ml/datasets/Online+Retail+II)** — For the Online Retail II dataset (Chen et al., 2012)
+- **[Facebook Prophet](https://github.com/facebook/prophet)** — Taylor & Letham (2018)
+- **[PyTorch](https://pytorch.org)** — LSTM implementation
+- **[XGBoost](https://xgboost.readthedocs.io)** — Chen & Guestrin (2016)
+- **[SHAP](https://github.com/slundberg/shap)** — Lundberg & Lee (2017)
+- **[Optuna](https://optuna.org)** — Akiba et al. (2019)
+- **[Evidently AI](https://www.evidentlyai.com)** — Drift detection framework
+- **[Streamlit](https://streamlit.io)** — Interactive dashboard framework
+- **[Apache Airflow](https://airflow.apache.org)** — Workflow orchestration
+
+---
+
+<div align="center">
+
+**RetailPulse** · Zidio Development · June 2026
+
+*Crafted with precision and modern data science principles*
+
+</div>
